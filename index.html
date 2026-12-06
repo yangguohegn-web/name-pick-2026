@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>给女儿选名字</title>
+<style>
+:root{
+  --paper:#f4efe6;
+  --paper-2:#ece5d8;
+  --card:#fffdf9;
+  --ink:#24211d;
+  --ink-2:#4a453e;
+  --muted:#9a9186;
+  --line:#e2d9ca;
+  --red:#a8382c;       /* 朱红：剔除/印章 */
+  --green:#4b7352;     /* 松绿：保留 */
+  --fire:#b5623c;
+  --wood:#5f8452;
+  --earth:#9b7c3e;
+  --serif:"Songti SC","STSong","Noto Serif SC","SimSun",serif;
+  --sans:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+  --shadow:0 22px 60px rgba(74,60,40,.16), 0 3px 12px rgba(74,60,40,.08);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;}
+html,body{margin:0;padding:0;height:100%;}
+body{
+  background:#ded7cb;color:var(--ink);font-family:var(--sans);
+  display:flex;justify-content:center;align-items:stretch;
+}
+.app{
+  width:100%;max-width:430px;background:var(--paper);
+  position:relative;display:flex;flex-direction:column;
+  min-height:100vh;overflow:hidden;
+  box-shadow:0 0 60px rgba(0,0,0,.12);
+}
+.app::before{
+  content:"";position:absolute;inset:0;pointer-events:none;opacity:.5;
+  background-image:radial-gradient(rgba(120,100,70,.045) 1px,transparent 1px);
+  background-size:6px 6px;
+}
+/* 顶部 */
+.top{padding:calc(env(safe-area-inset-top) + 20px) 26px 8px;text-align:center;position:relative;z-index:2;flex:0 0 auto;}
+.top h1{margin:0;font-family:var(--serif);font-size:21px;letter-spacing:3px;font-weight:600;}
+.top .sub{margin:6px 0 0;font-size:11px;color:var(--muted);letter-spacing:1px;}
+.rounds{display:flex;justify-content:center;gap:7px;margin-top:12px;}
+.rounds i{width:26px;height:3px;border-radius:3px;background:var(--line);transition:background .3s;}
+.rounds i.on{background:var(--red);}
+.rounds i.done{background:#c9b9a2;}
+.round-label{margin-top:6px;font-size:11px;color:var(--muted);}
+.round-label b{color:var(--red);font-weight:700;}
+/* 卡片区 */
+.deck{position:relative;flex:1 1 auto;min-height:430px;margin:12px 22px 6px;z-index:2;}
+.card{
+  position:absolute;inset:0;background:var(--card);border-radius:18px;
+  box-shadow:var(--shadow);border:1px solid rgba(120,90,50,.08);
+  padding:22px 24px 20px;display:flex;flex-direction:column;
+  overflow:hidden;touch-action:none;
+}
+.card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--accent);}
+.card::after{content:"";position:absolute;right:-40px;bottom:-40px;width:150px;height:150px;border-radius:50%;
+  background:radial-gradient(circle,color-mix(in srgb,var(--accent) 7%,transparent),transparent 70%);pointer-events:none;}
+.card-top{display:flex;justify-content:space-between;align-items:center;flex:0 0 auto;}
+.num{font-size:10px;color:var(--muted);letter-spacing:2px;}
+.wx{font-size:10px;color:var(--accent);border:1px solid color-mix(in srgb,var(--accent) 35%,transparent);
+  border-radius:99px;padding:3px 9px;font-weight:600;letter-spacing:.5px;}
+.name-block{text-align:center;flex:0 0 auto;margin-top:18px;}
+.surname{font-family:var(--serif);font-size:16px;color:var(--muted);letter-spacing:8px;margin-left:8px;}
+.given{font-family:var(--serif);font-size:54px;line-height:1.15;letter-spacing:12px;margin:4px 0 0 12px;font-weight:600;}
+.py{font-size:11px;color:var(--muted);letter-spacing:4px;margin-top:6px;}
+.oneline{font-family:var(--serif);font-size:17px;color:var(--red);text-align:center;margin:14px 0 12px;letter-spacing:2px;}
+.rule{height:1px;background:var(--line);margin:0 auto 14px;width:70%;}
+.explain{font-size:12.5px;line-height:1.85;color:var(--ink-2);flex:1 1 auto;overflow-y:auto;text-align:justify;}
+.explain::-webkit-scrollbar{display:none;}
+.tag-row{flex:0 0 auto;text-align:center;margin-top:12px;}
+.tag{font-size:10px;color:var(--muted);border:1px solid var(--line);border-radius:99px;padding:4px 12px;letter-spacing:1px;}
+/* 滑动印章 */
+.stamp{position:absolute;top:34px;font-family:var(--serif);font-size:26px;font-weight:700;
+  padding:6px 14px;border:3px double;border-radius:8px;opacity:0;transition:opacity .1s;pointer-events:none;z-index:5;}
+.stamp.keep{right:26px;color:var(--green);border-color:var(--green);transform:rotate(14deg);}
+.stamp.drop{left:26px;color:var(--red);border-color:var(--red);transform:rotate(-14deg);}
+/* 按钮 */
+.controls{display:flex;justify-content:center;align-items:center;gap:48px;flex:0 0 auto;padding:10px 0 4px;z-index:2;}
+.btn{width:58px;height:58px;border-radius:50%;border:1px solid var(--line);background:var(--card);
+  font-size:24px;cursor:pointer;box-shadow:0 5px 16px rgba(74,60,40,.1);display:flex;justify-content:center;align-items:center;
+  transition:transform .14s,box-shadow .14s;}
+.btn:active{transform:scale(.9);}
+.btn.drop{color:var(--red);}
+.btn.keep{color:var(--green);}
+.help{text-align:center;font-size:10px;color:var(--muted);letter-spacing:1px;flex:0 0 auto;padding-bottom:calc(env(safe-area-inset-bottom) + 14px);z-index:2;}
+.help b{color:var(--ink-2);}
+/* 过渡 & 结果层 */
+.overlay{position:absolute;inset:0;background:rgba(244,239,230,.97);z-index:20;display:none;
+  flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:36px;}
+.overlay.show{display:flex;}
+.overlay .big{font-family:var(--serif);font-size:30px;color:var(--red);margin-bottom:10px;letter-spacing:3px;}
+.overlay .msg{font-size:13px;color:var(--ink-2);line-height:1.9;margin-bottom:26px;}
+.overlay .keepies{display:flex;flex-wrap:wrap;gap:9px;justify-content:center;margin-bottom:26px;}
+.overlay .keepies span{font-family:var(--serif);font-size:18px;border:1px solid var(--line);border-radius:10px;padding:8px 13px;background:var(--card);}
+.act{border:none;border-radius:99px;padding:13px 30px;font-size:13px;letter-spacing:2px;cursor:pointer;font-family:var(--sans);}
+.act.primary{background:var(--red);color:#fff;}
+.act.ghost{background:transparent;color:var(--muted);border:1px solid var(--line);margin-top:12px;}
+.result-list{width:100%;max-height:46vh;overflow-y:auto;margin-bottom:22px;text-align:left;}
+.result-item{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:13px 16px;margin-bottom:9px;}
+.result-item .rn{font-family:var(--serif);font-size:20px;}
+.result-item .rl{font-size:11px;color:var(--muted);margin-top:3px;}
+.copybox{width:100%;font-size:11px;color:var(--muted);background:var(--card);border:1px dashed var(--line);
+  border-radius:10px;padding:10px;margin-top:8px;line-height:1.7;}
+.submit-box{width:100%;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin:6px 0 14px;}
+.submit-title{font-family:var(--serif);font-size:14px;color:var(--red);letter-spacing:1px;margin-bottom:10px;}
+.voter-input{width:100%;border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:13px;
+  font-family:var(--sans);color:var(--ink);background:#fff;margin-bottom:10px;outline:none;}
+.voter-input:focus{border-color:var(--red);}
+.submit-box .act{width:100%;}
+.submit-hint{font-size:10px;color:var(--muted);margin-top:9px;line-height:1.6;}
+.submit-ok{font-family:var(--serif);font-size:16px;color:var(--green);letter-spacing:1px;padding:8px 0;}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="top">
+    <h1>给女儿选名字</h1>
+    <p class="sub">左滑剔除　右滑保留</p>
+    <div class="rounds" id="rounds"><i class="on"></i><i></i><i></i></div>
+    <div class="round-label" id="roundLabel">第 <b>1</b> / 3 轮 · 初选</div>
+  </div>
+
+  <div class="deck" id="deck"></div>
+
+  <div class="controls">
+    <button class="btn drop" id="btnDrop" aria-label="剔除">✕</button>
+    <button class="btn keep" id="btnKeep" aria-label="保留">♥</button>
+  </div>
+  <div class="help">点按钮或滑动卡片　<b>✕ 不要</b>　<b>♥ 留下</b></div>
+
+  <!-- 过渡层 -->
+  <div class="overlay" id="overlay"></div>
+</div>
+
+<!-- Netlify 表单：静态存在才会被扫描到。家人提交三轮结果 -->
+<form name="vote" id="voteForm" data-netlify="true" netlify-honeypot="bot-field" hidden>
+  <input type="hidden" name="form-name" value="vote" />
+  <input type="text" name="bot-field" />
+  <input type="text" name="voter" id="fVoter" />
+  <input type="text" name="result" id="fResult" />
+  <input type="text" name="finalNames" id="fFinal" />
+  <input type="text" name="time" id="fTime" />
+</form>
+
+<script>
+const DATA = [
+ {n:'明熙',py:'míng xī',wx:'火·火',c:'var(--fire)',one:'暖而不烈的光',tag:'温润明亮',
+  ex:'明是光，熙也是光（《尔雅》"熙，光也"）。两个字都是光，像天亮时那种不刺眼的光——暖、亮、不灼人。宝宝冬天生，命里最需要这样一把温和的火。熙字近年用得多，但"明熙"是现成搭配，不是网红拼字。'},
+ {n:'昭华',py:'zhāo huá',wx:'火·玉',c:'var(--fire)',one:'华美光润的玉',tag:'端庄华贵',
+  ex:'出自《楚辞·九思》"抱昭华兮宝璋"。昭华是上古美玉的名字——尧曾把"昭华之玉"赐给舜；它也是古代女官的封号。整个词说的是一块华美的玉，光华藏在玉里，端庄、贵重、不张扬。和"清照"一个味道：字面是物，底下是德与光。'},
+ {n:'明心',py:'míng xīn',wx:'火·火',c:'var(--fire)',one:'明亮的本心',tag:'极简清正',
+  ex:'明是光，心在五脏里属火。"明心"就是让心里亮堂、不藏事、不糊涂。极简，两个字都认识，意思一眼就懂。是个干净清爽、男女都能用的中性名——女孩用是清正，不甜腻。'},
+ {n:'明萱',py:'míng xuān',wx:'火·木',c:'var(--wood)',one:'阳光下的忘忧草',tag:'清雅明朗',
+  ex:'萱草就是忘忧草，古人说"萱草忘忧"。明是阳光，萱是草——阳光照着忘忧草，清雅、明朗、带一点甜。明属火、萱属木，正好是宝宝命里最需要的两样。萱字女孩用得多，稍微常见一点。'},
+ {n:'晓棠',py:'xiǎo táng',wx:'火·木',c:'var(--wood)',one:'拂晓的海棠',tag:'画面柔美',
+  ex:'晓是天亮，棠是海棠花。清晨刚开的海棠——画面立得住，柔美、清爽，不甜腻。"晓"把火藏在时间里（天亮），不是明着补火。宝宝命里喜暖亮，这个名字暖得含蓄。'},
+ {n:'明禾',py:'míng hé',wx:'火·木',c:'var(--wood)',one:'阳光下的禾苗',tag:'明朗生机',
+  ex:'明是阳光，禾是禾苗。阳光照着禾苗——明朗、有生机、踏踏实实往上长。明属火、禾属木，两个喜用都在，五行上最贴这个孩子。禾字少见一点，但好认好写。'},
+ {n:'心宁',py:'xīn níng',wx:'火生土',c:'var(--earth)',one:'心里安宁',tag:'简洁中性',
+  ex:'心属火，宁是安宁（土），火生土。不慌、不拧巴，安安静静做自己。四个字就说清了，中性、干净、像真人名。宁字历史名人少，不撞名人、清爽——这是它作为名字最大的好处。'},
+ {n:'令仪',py:'lìng yí',wx:'土',c:'var(--earth)',one:'美好的仪态',tag:'端庄有分寸',
+  ex:'出自《诗经·小雅·湛露》"岂弟君子，莫不令仪"，令就是美。"令仪"是古人用了两千年的现成词，不是拼出来的。说的是举止有分寸、落落大方——端庄而不端着。短板：令字现在多作"命令"讲，可能被误读。'},
+ {n:'徽音',py:'huī yīn',wx:'土',c:'var(--earth)',one:'美好的德音',tag:'文雅有分量',
+  ex:'出自《诗经·大雅·思齐》"大姒嗣徽音，则百斯男"。徽音就是美好的名声、典范的德行，稳稳地传下去。林徽因的原名就是徽音。文雅、有分量。短板：徽字日常不常用，可能被问怎么写。'},
+ {n:'静姝',py:'jìng shū',wx:'土',c:'var(--earth)',one:'安静美好',tag:'温婉端庄',
+  ex:'出自《诗经·邶风·静女》"静女其姝"，姝就是美好。安静而美好，不张扬，自有一股端庄。古人一句话就说清了。短板：偏温婉柔美，如果你更想要有骨气、英气的感觉，这个偏软。'},
+ {n:'穆如',py:'mù rú',wx:'土',c:'var(--earth)',one:'像清风一样和畅',tag:'温和端方',
+  ex:'出自《诗经·大雅·烝民》"吉甫作诵，穆如清风"，和"令仪"是同一首诗。穆是温和恭敬，穆如清风——像清风一样和畅，不紧张、不刻意。短板：穆字日常口语少用，可能被问什么意思。'},
+ {n:'君仪',py:'jūn yí',wx:'土',c:'var(--earth)',one:'君子般的仪态',tag:'中性有底气',
+  ex:'君是古代对有德之人的美称，仪是仪态。君子之仪——端庄、有底气、不张扬。女孩用"君"是中性化，气质不甜腻。短板：君字底色偏男；"仪"在令仪里已经出现过。'},
+ {n:'素书',py:'sù shū',wx:'木',c:'var(--wood)',one:'朴素的一卷书',tag:'清雅有根',
+  ex:'素是质朴，书是木简（实体）。朴素的一卷书——干净、有根、不张扬。是个文静清雅的名字，书卷气很足。短板：偏文静，不是明亮那一挂的。'},
+ {n:'文舟',py:'wén zhōu',wx:'木',c:'var(--wood)',one:'一叶书卷气的船',tag:'书卷清爽',
+  ex:'文是文气，舟是船（木）。一叶带着书卷气的船——清爽、中性、有画面。像真人名，日常能叫。短板：文艺气重，如果更想要端庄大气，这个偏轻。'},
+ {n:'允舟',py:'yǔn zhōu',wx:'木',c:'var(--wood)',one:'信实的一叶舟',tag:'松弛有根',
+  ex:'允是诚实、信守（你之前认可过"允文"），舟是船（木）。实在的一叶轻舟——踏实、自在、松弛有根。短板：偏文艺。'},
+ {n:'舒然',py:'shū rán',wx:'木',c:'var(--wood)',one:'舒展自在的样子',tag:'松弛中性',
+  ex:'舒是舒展（属木，生机），然是"……的样子"。舒展自在——松弛、不紧绷、端正。中性美。短板：整体是"状态＋样子"，意思明确度不如其他候选，但你当初把它放进了候选，说明接受这份松弛。'},,
+ {n:'昭如',py:'zhāo rú',wx:'火·火',c:'var(--fire)',one:'昭明的样子',tag:'清雅明亮',
+  ex:'昭是光华，如是"……的样子"（《诗经》"穆如清风"同款结构）。昭如＝像光一样明亮的样子。简洁、清雅，中性偏柔，火藏在"明亮"里。'},
+ {n:'自宁',py:'zì níng',wx:'火生土',c:'var(--earth)',one:'自己安顿好自己',tag:'主体性最强',
+  ex:'主语"自"就是她自己——是她自己心里安宁，不靠外界。心属火、宁属土，火生土。主体感最清楚的一个：不慌、不拧巴，靠自己立住。'},
+ {n:'昭宁',py:'zhāo níng',wx:'火生土',c:'var(--fire)',one:'昭明而安宁',tag:'优雅沉稳',
+  ex:'昭是光华（火），宁是安宁（土），火生土。亮而不躁——有光华，又沉得住。这是"飒爽又女宝宝"的分寸：光由昭出，宁负责不让它飘。'},
+ {n:'向南',py:'xiàng nán',wx:'方向',c:'var(--wood)',one:'朝着南方去',tag:'方向感最强',
+  ex:'主语"向"（她朝向）＋方向"南"，动作清清楚楚——大鹏图南那种方向感和行动力。飒爽来自"她认准一个方向往前走"。末字南2声平收。'},
+ {n:'知宁',py:'zhī níng',wx:'火生土',c:'var(--earth)',one:'心里明白而安宁',tag:'通透笃定',
+  ex:'知＝明理（火，落在心智），宁＝安宁（土），火生土。心里通透、稳稳当当。同心宁一个骨架，多了"清醒"这一层。'},
+ {n:'采薇',py:'cǎi wēi',wx:'木',c:'var(--wood)',one:'她去采薇菜',tag:'古风英气',
+  ex:'出自《诗经·小雅·采薇》"采薇采薇，薇亦作止"。主语是她，动作是"采"——自己去采薇菜，动作清楚、画面立得住。古风里带股英气，薇是草木，不甜腻。'},
+ {n:'翔云',py:'xiáng yún',wx:'火',c:'var(--fire)',one:'在云中飞翔',tag:'最飒爽',
+  ex:'动作（翔）＋天地（云），画面开阔。女孩用"翔"是中性美——飞得高、立得住，不是逞强。这批里最飒爽的一个。'},
+ {n:'含章',py:'hán zhāng',wx:'火',c:'var(--fire)',one:'把光华含在里头',tag:'收着的华美',
+  ex:'出自《周易·坤》"含章可贞"。章＝文采光华，含＝内蕴——有才华却不张扬，像一块含着纹路的玉。和昭华、清照一个品类：收着的华美，端庄耐看。'},
+ {n:'思齐',py:'sī qí',wx:'火·土',c:'var(--earth)',one:'见贤思齐',tag:'有方向有骨气',
+  ex:'出自《论语·里仁》"见贤思齐焉"。思＝想着，齐＝看齐——看见好的就向它看齐。不是"你要做到X"的说教，而是"我向往X"的主动姿态：中性、有力量。'},
+ {n:'知常',py:'zhī cháng',wx:'火',c:'var(--earth)',one:'懂得常理就是明白',tag:'通透清醒',
+  ex:'出自《老子》"知常曰明"。知＝明理（火，落在心智），常＝恒常。看得透、守得住平常心，不追热闹。火落在心智上，接文心、明心那条线。'},
+ {n:'信芳',py:'xìn fāng',wx:'火·木',c:'var(--wood)',one:'内心确实芬芳',tag:'清刚有骨',
+  ex:'出自《离骚》"苟余情其信芳"。信＝真实，芳＝香草。内心确实芬芳，不用装——清照那种清刚的骨气，不甜腻。末字芳1声平收。'},
+ {n:'明舒',py:'míng shū',wx:'火·木',c:'var(--wood)',one:'明朗而舒展',tag:'松弛清爽',
+  ex:'明是照亮（火），舒是舒展（木）——明朗而舒展地过日子。说的是一种状态：活得清楚、松快。避开了明熙的双光重叠、明哲的偏男。'},
+ {n:'明书',py:'míng shū',wx:'火·木',c:'var(--wood)',one:'明亮的书卷气',tag:'清雅有根',
+  ex:'明（火）＋书（木，木简），火木相生。明亮的一卷书——清雅、有根、不张扬。和素书是姐妹：素书＝朴素的一卷书，明书＝明亮的一卷书。'},
+ {n:'守宁',py:'shǒu níng',wx:'火生土',c:'var(--earth)',one:'她守住内心的安宁',tag:'有主见',
+  ex:'动词"守"清清楚楚，主语是她——她守住内心的安宁。飒爽感来自"守得住"：有恒那种"她具备什么"的骨气，换成动态。心属火、宁属土，火生土。'},
+ {n:'向明',py:'xiàng míng',wx:'火',c:'var(--fire)',one:'朝着光明走',tag:'干净利落',
+  ex:'主语"向"（她朝向）＋目标"明"（火）。朝着光明走——方向动作最清楚，飒爽来自主动奔赴。4-2声仄起平收，干脆。'},
+];
+
+const ROUND_NAMES=['初选','再比一比','最后定夺'];
+let state={round:1,pool:DATA.slice(),kept:[],idx:0};
+const deck=document.getElementById('deck');
+const overlay=document.getElementById('overlay');
+
+function cardHTML(it,i){
+  return `<div class="stamp keep">留下</div><div class="stamp drop">不要</div>
+    <div class="card-top"><span class="num">${String(i+1).padStart(2,'0')} / ${state.pool.length}</span><span class="wx">${it.wx}</span></div>
+    <div class="name-block"><div class="surname">杨</div><div class="given">${it.n}</div><div class="py">${it.py}</div></div>
+    <div class="oneline">${it.one}</div>
+    <div class="rule"></div>
+    <div class="explain">${it.ex}</div>
+    <div class="tag-row"><span class="tag">${it.tag}</span></div>`;
+}
+function bgCard(it,i,k){
+  return `<div class="card" style="transform:translateY(${k*9}px) scale(${1-k*.03});opacity:${1-k*.28};z-index:${3-k};--accent:${it.c}">${cardHTML(it,i)}</div>`;
+}
+function render(){
+  deck.innerHTML='';
+  for(let k=2;k>=1;k--){
+    const it=state.pool[state.idx+k];
+    if(it) deck.insertAdjacentHTML('beforeend',bgCard(it,state.idx+k,k));
+  }
+  const it=state.pool[state.idx];
+  if(it){
+    const el=document.createElement('div');
+    el.className='card';el.id='topCard';el.style.zIndex=10;el.style.setProperty('--accent',it.c);
+    el.innerHTML=cardHTML(it,state.idx);
+    deck.appendChild(el);
+    bindDrag(el);
+  }
+  updateHead();
+}
+function updateHead(){
+  const rs=document.querySelectorAll('#rounds i');
+  rs.forEach((r,i)=>{r.className=i<state.round-1?'done':(i===state.round-1?'on':'');});
+  document.getElementById('roundLabel').innerHTML=`第 <b>${state.round}</b> / 3 轮 · ${ROUND_NAMES[state.round-1]}`;
+}
+function bindDrag(el){
+  let sx=0,sy=0,dx=0,active=false;
+  const sk=el.querySelector('.stamp.keep'), sd=el.querySelector('.stamp.drop');
+  el.addEventListener('pointerdown',e=>{active=true;sx=e.clientX;sy=e.clientY;el.setPointerCapture(e.pointerId);});
+  el.addEventListener('pointermove',e=>{
+    if(!active)return;
+    dx=e.clientX-sx;
+    const dy=e.clientY-sy;
+    el.style.transform=`translate(${dx}px,${dy*.25}px) rotate(${dx/22}deg)`;
+    sk.style.opacity=dx>30?Math.min(dx/90,1):0;
+    sd.style.opacity=dx<-30?Math.min(-dx/90,1):0;
+  });
+  el.addEventListener('pointerup',e=>{
+    if(!active)return;active=false;
+    if(dx>90)fly(true); else if(dx<-90)fly(false); else {el.style.transform='';sk.style.opacity=0;sd.style.opacity=0;}
+    dx=0;
+  });
+  el.addEventListener('pointercancel',()=>{active=false;el.style.transform='';sk.style.opacity=0;sd.style.opacity=0;dx=0;});
+}
+function fly(keep){
+  const el=document.getElementById('topCard');
+  if(!el||el.dataset.flying)return;
+  el.dataset.flying='1';
+  const sk=el.querySelector('.stamp.keep'),sd=el.querySelector('.stamp.drop');
+  (keep?sk:sd).style.opacity=1;
+  el.style.transition='transform .3s ease,opacity .3s ease';
+  el.style.transform=`translate(${keep?520:-520}px,${Math.random()*60-30}px) rotate(${keep?24:-24}deg)`;
+  el.style.opacity='0';
+  if(keep) state.kept.push(state.pool[state.idx]);
+  setTimeout(()=>{state.idx++;state.idx>=state.pool.length?endRound():render();},300);
+}
+function endRound(){
+  if(state.kept.length===0){
+    // 至少留一个：重来本轮
+    showOverlay(`<div class="big">一个都没留</div>
+      <div class="msg">这一轮请至少留下一个名字，<br>不喜欢的可以勉强留一个进下一轮再筛。</div>
+      <button class="act primary" onclick="retryRound()">重来这一轮</button>`);
+    return;
+  }
+  if(state.round<3){
+    const cnt=state.kept.length;
+    showOverlay(`<div class="big">第${state.round}轮完成</div>
+      <div class="msg">留下了 ${cnt} 个名字，<br>进入第 ${state.round+1} 轮 · ${ROUND_NAMES[state.round]}。</div>
+      <div class="keepies">${state.kept.map(x=>`<span>${x.n}</span>`).join('')}</div>
+      <button class="act primary" onclick="nextRound()">进入第 ${state.round+1} 轮</button>`);
+  }else{
+    showResult();
+  }
+}
+function nextRound(){
+  state.pool=state.kept.slice();state.kept=[];state.idx=0;state.round++;
+  hideOverlay();render();
+}
+function retryRound(){state.kept=[];state.idx=0;hideOverlay();render();}
+function showOverlay(html){overlay.innerHTML=html;overlay.classList.add('show');}
+function hideOverlay(){overlay.classList.remove('show');overlay.innerHTML='';}
+function showResult(){
+  const list=state.kept;
+  const txt='给女儿选名字 · 最终留下：\n'+list.map((x,i)=>`${i+1}. 杨${x.n} —— ${x.one}`).join('\n')+'\n（三轮筛选结果）';
+  showOverlay(`<div class="big">选好了</div>
+    <div class="msg">三轮筛完，你留下的名字：</div>
+    <div class="result-list">${list.map(x=>`<div class="result-item"><div class="rn">杨${x.n}</div><div class="rl">${x.one}　·　${x.wx}</div></div>`).join('')}</div>
+    <div class="submit-box" id="submitBox">
+      <div class="submit-title">填上称呼，提交给统计</div>
+      <input type="text" id="voterName" class="voter-input" placeholder="你的称呼（如：妈妈、爷爷、外婆）" maxlength="20" />
+      <button class="act primary" id="submitBtn">提交我的选择</button>
+      <div class="submit-hint">提交后，你的选择会汇总到家庭统计里</div>
+    </div>
+    <button class="act ghost" id="copyBtn">复制结果发微信</button>
+    <button class="act ghost" onclick="restart()">重新玩一次</button>`);
+  document.getElementById('copyBtn').onclick=()=>{
+    if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(txt).then(()=>alert('已复制，可粘贴到微信')).catch(()=>fallbackCopy(txt));}
+    else fallbackCopy(txt);
+  };
+  document.getElementById('submitBtn').onclick=()=>submitVote(list);
+}
+function submitVote(list){
+  const name=document.getElementById('voterName').value.trim();
+  if(!name){alert('请先填一下你的称呼');document.getElementById('voterName').focus();return;}
+  const btn=document.getElementById('submitBtn');
+  btn.disabled=true;btn.textContent='提交中…';
+  document.getElementById('fVoter').value=name;
+  document.getElementById('fResult').value=list.map(x=>x.n).join('、');
+  document.getElementById('fFinal').value=list.map(x=>'杨'+x.n).join('、');
+  document.getElementById('fTime').value=new Date().toLocaleString('zh-CN');
+  const form=document.getElementById('voteForm');
+  const body=new FormData(form);
+  fetch('/',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams(body).toString()})
+    .then(()=>{
+      document.getElementById('submitBox').innerHTML='<div class="submit-ok">✓ 已收到你的选择，谢谢！</div>';
+    })
+    .catch(()=>{
+      btn.disabled=false;btn.textContent='提交我的选择';
+      alert('提交失败，请检查网络后重试；或点“复制结果发微信”');
+    });
+}
+function fallbackCopy(t){
+  const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();
+  try{document.execCommand('copy');alert('已复制，可粘贴到微信');}catch(e){alert('请长按下方文字复制');}
+  document.body.removeChild(ta);
+}
+function restart(){state={round:1,pool:DATA.slice(),kept:[],idx:0};hideOverlay();render();}
+
+document.getElementById('btnKeep').onclick=()=>fly(true);
+document.getElementById('btnDrop').onclick=()=>fly(false);
+document.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')fly(false);if(e.key==='ArrowRight')fly(true);});
+render();
+</script>
+</body>
+</html>
